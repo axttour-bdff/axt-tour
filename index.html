@@ -157,13 +157,18 @@ html.light .glass,html.light .fld{background:#fff}
 .rban{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:18px;margin:6px 0 12px}
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(O){
-await O.init({appId:"5785e684-7e1e-4b51-bdb7-e233b83c8fc1",serviceWorkerPath:"axt-tour/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/axt-tour/"}});
+var initErr='';try{await O.init({appId:"5785e684-7e1e-4b51-bdb7-e233b83c8fc1",serviceWorkerPath:"axt-tour/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/axt-tour/"}})}catch(e){initErr=String(e&&e.message||e)}
 var b=document.createElement('button');b.id='pushbtn';b.textContent='🔔 নোটিফিকেশন চালু করুন';
 b.style.cssText='position:fixed;left:16px;right:16px;bottom:96px;max-width:488px;margin:auto;z-index:7;border:0;border-radius:30px;padding:13px;font:inherit;font-weight:800;background:linear-gradient(135deg,#fff0b0,#f5b829 45%,#c77f0a);color:#241600;box-shadow:0 8px 24px #0008;display:none';
 document.body.appendChild(b);
-b.onclick=async function(){await O.Notifications.requestPermission();if(typeof Notification!=='undefined'&&Notification.permission==='denied')alert('নোটিফিকেশন বন্ধ করা আছে। Chrome-এর Site settings থেকে Allow করুন');show()};
-function show(){var n=document.getElementById('nav');b.style.display=O.Notifications.isPushSupported()&&!O.Notifications.permission&&n&&n.style.display!=='none'&&!document.querySelector('#app input')?'block':'none'}
-setInterval(show,1000)});</script></head><body><div id="splash"><div class="ring2"><div class="sl">AXT</div></div><h1 id="spn">AXT TOUR</h1><div class="pbar"><b></b></div></div>
+var err=initErr,P=O.User.PushSubscription;
+async function fix(){try{if(O.Notifications.permission&&!(P.optedIn&&P.id))await P.optIn()}catch(e){err=String(e&&e.message||e)}}
+b.onclick=async function(){try{await O.Notifications.requestPermission()}catch(e){err=String(e&&e.message||e)}if(typeof Notification!=='undefined'&&Notification.permission==='denied')alert('নোটিফিকেশন বন্ধ করা আছে। Chrome-এর Site settings থেকে Allow করুন');await fix();show()};
+var test=/[?&]push=1/.test(location.search),box;
+if(test){box=document.createElement('div');box.id='pushinfo';box.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:300;background:#111;color:#fff;border:2px solid #f5b829;border-radius:12px;padding:12px;font-size:15px;line-height:1.8;word-break:break-word';document.body.appendChild(box)}
+function show(){var n=document.getElementById('nav'),sup=O.Notifications.isPushSupported();b.style.display=sup&&!(O.Notifications.permission&&P.optedIn&&P.id)&&n&&n.style.display!=='none'&&!document.querySelector('#app input')?'block':'none';
+if(box){var y=function(v){return v?'✅':'❌'};box.textContent='';['Browser সাপোর্ট: '+y(sup),'অনুমতি (Allow): '+y(O.Notifications.permission),'চালু (opted in): '+y(P.optedIn),'রেজিস্টার ID: '+y(P.id),'Token: '+y(P.token),'সমস্যা: '+(err||'নেই')].forEach(function(t){var d=document.createElement('div');d.textContent=t;box.appendChild(d)})}}
+await fix();setInterval(show,1000)});</script></head><body><div id="splash"><div class="ring2"><div class="sl">AXT</div></div><h1 id="spn">AXT TOUR</h1><div class="pbar"><b></b></div></div>
 <style>#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1c1436,#05060c 70%);color:#fff;transition:opacity .4s}
 .ring2{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}.ring2:before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid #f5b82933;border-top-color:#f5b829;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .sl{width:130px;height:130px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:34px;color:#ffd666}.sl img{width:100%;height:100%;object-fit:cover}

@@ -155,6 +155,21 @@ html.light .glass,html.light .fld{background:#fff}
 .find{border-radius:30px!important;padding:13px 16px!important}.chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0;scrollbar-width:none}.chips button{flex:0 0 auto;border:1px solid var(--line);border-radius:30px;padding:9px 18px;background:var(--card);color:var(--mu);font:inherit;font-weight:800}.chips button.on{background:var(--gold);color:#241600}
 .mi[hidden]{display:none}.rimg{width:68px;height:68px;flex:0 0 68px;border-radius:14px;display:flex;align-items:center;justify-content:center}.mi .tx{min-width:0}.mi .tx>b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.pills i{font-style:normal;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;background:#8883}
 .rban{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:18px;margin:6px 0 12px}
+
+.top.ph h2{flex:1;font-size:16px!important;white-space:nowrap}.chg{background:none;border:1px solid var(--line);color:var(--tx);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px}
+.pt2{margin:0 0 6px}.mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;font:inherit}
+.mrow span:not(.ml){flex:1}.mrow b,.mrow small{display:block}.mrow small{color:var(--mu)}.mrow i{font-style:normal;font-size:26px;color:var(--mu)}.mrow.sel{border:2px solid var(--c)}
+.ml{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800}
+.how{color:#fff;border-radius:16px;padding:14px 14px 14px 4px;margin:12px 0}.how ul{margin:0;padding-left:22px}.how li{margin:8px 0;line-height:1.5}
+.num{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0003;border-radius:10px;padding:8px 10px;margin-top:6px}.num b{font-size:19px;letter-spacing:1px}.num button{background:#fff;color:#111;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700}
+.btn.vf{color:#fff!important;letter-spacing:2px}
+.wbal{display:flex;gap:14px;align-items:center}.wbal .wi{width:52px;height:52px;border-radius:14px;background:#e2136e22;color:#ec4899;display:flex;align-items:center;justify-content:center}.wbal small,.wlim small{display:block;color:var(--mu)}.wbal .big{font-size:30px;font-weight:800}
+.wlim{border:1px solid #10b98155;background:#10b98114}.wlim .cnt{flex:0 0 auto;color:#10b981}.wlim .bar b{background:#10b981}.wlim.out{border-color:#e8334f66;background:#e8334f14}.wlim.out .cnt{color:#e8334f}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}.seg button{flex:1;border:0;background:none;color:var(--mu);padding:12px 0;border-radius:10px;font:inherit;font-weight:800}.seg button.on{background:var(--c);color:#fff}
+.p88{display:flex;gap:8px;align-items:center}.p88 span{border:1px solid var(--line);border-radius:10px;padding:12px;font-weight:800}.p88 input{flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.chips button{flex:none;border:1px solid #e2136e66;background:#e2136e14;color:var(--tx);border-radius:20px;padding:8px 14px;font:inherit;font-weight:700}
+.warn{border:1px solid #f59e0b66;background:#f59e0b1a;color:#d97706;border-radius:12px;padding:12px;font-size:14px}
+.btn.wgo{background:linear-gradient(135deg,#ec4899,#e2136e)!important;color:#fff!important;padding:16px;font-size:17px}.btn.wgo:disabled{opacity:.45}
 </style></head><body><div id="app"><div class="card">লোড হচ্ছে...</div></div><div id="toast"></div><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>const CFG={apiKey:"AIzaSyCh4-MKhNbzzOIdJz-LY4QMWXhykFmfOPg",authDomain:"axt-tour-57afb.firebaseapp.com",projectId:"axt-tour-57afb",storageBucket:"axt-tour-57afb.firebasestorage.app",messagingSenderId:"418896922219",appId:"1:418896922219:web:7e0ab7a991ce9aaafd132e"};
 const $=s=>document.querySelector(s),val=id=>document.getElementById(id).value.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -162,36 +177,52 @@ const when=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',ho
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3000)}
 const app=firebase.initializeApp(CFG,'host'),A=app.auth(),F=app.firestore();
 const limit=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),20000))]);
-let cats=[],matches=[],scope=null,open_=null,room={room:'',pass:''},subs=[];
+let hostMax=2000,adding=false,cats=[],matches=[],scope=null,open_=null,room={room:'',pass:''},subs=[];
 const sid=m=>String(m.id).slice(-6);
 const inScope=m=>scope==='all'||scope==='m_'+m.id||scope==='cat_'+m.cat;
 const title=t=>`<div class="hero"><div class="big">🎙️ HOST</div>${t}</div>`;
 function render(){const a=$('#app');
 if(!A.currentUser){a.innerHTML=title('AXT TOUR অ্যাকাউন্ট দিয়ে ঢুকুন')+`<div class="card"><label>Gmail</label><input id="em" type="email"><label>পাসওয়ার্ড</label><input id="pw" type="password"><button class="btn" onclick="login()">Login</button></div>`;return}
 if(!scope){a.innerHTML=title('আপনার দায়িত্ব বেছে পাসওয়ার্ড দিন')+`<div class="card"><label>দায়িত্ব</label><select id="sc"><option value="all">⭐ সব ম্যাচ</option>${cats.map(c=>`<option value="cat_${c.id}">${esc(c.name)}</option>`).join('')}${matches.filter(m=>m.status==='open').map(m=>`<option value="m_${m.id}">ম্যাচ: ${esc(m.title)} #${sid(m)}</option>`).join('')}</select><label>হোস্ট পাসওয়ার্ড</label><input id="key" type="password"><button class="btn" onclick="unlock()">🔓 ঢুকুন</button></div><button class="btn o" onclick="logout()">Logout</button>`;return}
+if(adding){a.innerHTML=addForm();return}
 const m=matches.find(x=>String(x.id)===open_);
-if(!m){const l=matches.filter(x=>x.status==='open'&&inScope(x)).sort((a,b)=>a.time-b.time);a.innerHTML=title('আপনার ম্যাচ')+(l.map(x=>`<button class="li" onclick="openM('${x.id}')"><span><b>${esc(x.title)}</b><div class="mu">#${sid(x)} · ${when(x.time)} · ${(x.players||[]).reduce((n,p)=>n+p.names.length,0)}/${x.slots}</div></span></button>`).join('')||'<div class="card">এখন কোনো ম্যাচ নেই</div>')+`<button class="btn o" onclick="leave()">দায়িত্ব বদলান</button><button class="btn o" onclick="logout()">Logout</button>`;return}
+if(!m){const l=matches.filter(x=>x.status==='open'&&inScope(x)).sort((a,b)=>a.time-b.time);a.innerHTML=title('আপনার ম্যাচ')+(scope.startsWith('m_')?'':`<button class="btn g" onclick="newM()">➕ নতুন ম্যাচ এড করুন</button>`)+(l.map(x=>`<button class="li" onclick="openM('${x.id}')"><span><b>${esc(x.title)}</b><div class="mu">#${sid(x)} · ${when(x.time)} · ${(x.players||[]).reduce((n,p)=>n+p.names.length,0)}/${x.slots}</div></span></button>`).join('')||'<div class="card">এখন কোনো ম্যাচ নেই</div>')+`<button class="btn o" onclick="leave()">দায়িত্ব বদলান</button><button class="btn o" onclick="logout()">Logout</button>`;return}
 const ps=m.players||[],n=ps.reduce((x,p)=>x+p.names.length,0);
 a.innerHTML=`<div class="top"><button class="back" onclick="back()">‹</button><h2>${esc(m.title)}</h2></div><div class="card"><b>#${sid(m)}</b> · ${m.type} · ${esc(m.map)}<div class="mu">${when(m.time)}</div><div class="mu">ফি ${m.fee} TK · প্রাইজ ${m.prize} TK · প্রতি কিল ${m.kill} TK</div></div><div class="card"><label>Room ID</label><input id="rid" maxlength="30" value="${esc(room.room)}"><label>Room Password</label><input id="rpw" maxlength="30" value="${esc(room.pass)}"><button class="btn" onclick="saveRoom()">প্লেয়ারদের Room দিন</button></div><h3 class="sec">প্লেয়ার (${n}/${m.slots})</h3>${ps.map((p,i)=>{const d=draft[p.uid]||{},got=done(m,pid('hp',m,p.uid)),ref=done(m,pid('hr',m,p.uid)),off=got||ref?'disabled':'';
-return`<div class="card"><b>${i+1}. ${esc(p.names.join(', '))}</b><div class="mu">${got?'✅ '+(d.amt?d.amt+' TK ':'টাকা ')+'দেওয়া হয়েছে':ref?'↩️ রিফান্ড হয়েছে':d.lost?'❌ হেরেছে — 0 TK':'⏳ বাকি আছে'}</div><div class="row" style="margin-top:8px"><button class="abtn" style="flex:1!important;opacity:${off?.4:1};padding:12px 2px" ${off} onclick="setKill('${p.uid}')">🎯 কিল (${d.k||0})</button><button class="abtn" style="flex:1!important;opacity:${off?.4:1};padding:12px 2px;background:#16a34a;color:#fff" ${off} onclick="addMoney('${p.uid}')">💰 টাকা এড</button><button class="abtn r" style="flex:1!important;opacity:${off?.4:1};padding:12px 2px" ${off} onclick="lose('${p.uid}')">❌ হার ০</button></div>${!off&&p.fd+p.fw?`<div class="mu" style="margin-top:8px;text-decoration:underline" onclick="refund('${p.uid}')">↩️ ফি ${p.fd+p.fw} TK রিফান্ড</div>`:''}</div>`}).join('')||'<div class="card">এখনো কেউ জয়েন করেনি</div>'}<button class="btn g" ${ps.length?'':'disabled'} onclick="finish()">✅ ম্যাচ শেষ করুন</button><button class="btn r" onclick="refundAll()">↩️ সবাইকে রিফান্ড দিয়ে বাতিল</button>`}
+const inp='flex:1;min-width:0;margin:0';return`<div class="card"><b>${i+1}. ${esc(p.names.join(', '))}</b><div class="mu">${got?'✅ '+(d.amt?d.amt+' TK ':'টাকা ')+'দেওয়া হয়েছে':ref?'↩️ রিফান্ড হয়েছে':d.lost?'❌ হেরেছে — 0 TK':'⏳ বাকি আছে'}</div>
+<div class="row" style="margin-top:6px"><label>🎯 কিল</label><label>🏆 উইন টাকা</label></div><div class="row"><input id="k_${p.uid}" type="number" inputmode="numeric" min="0" placeholder="0" style="${inp}" value="${d.k||''}" ${off} oninput="typed('${p.uid}')"><input id="w_${p.uid}" type="number" inputmode="numeric" min="0" placeholder="0" style="${inp}" value="${d.w||''}" ${off} oninput="typed('${p.uid}')"></div>
+<div id="t_${p.uid}" style="margin:8px 0;font-weight:800">${sumText(m,d)}</div>
+<div class="row"><button class="abtn" style="flex:1!important;opacity:${off?.4:1};padding:12px 2px;background:#16a34a;color:#fff" ${off} onclick="addMoney('${p.uid}')">💰 টাকা এড</button><button class="abtn r" style="flex:1!important;opacity:${off?.4:1};padding:12px 2px" ${off} onclick="lose('${p.uid}')">${d.lost?'✔ হার':'❌ হার'}</button></div>${!off&&p.fd+p.fw?`<div class="mu" style="margin-top:8px;text-decoration:underline" onclick="refund('${p.uid}')">↩️ ফি ${p.fd+p.fw} TK রিফান্ড</div>`:''}</div>`}).join('')||'<div class="card">এখনো কেউ জয়েন করেনি</div>'}<button class="btn g" ${ps.length?'':'disabled'} onclick="finish()">✅ ম্যাচ শেষ করুন</button><button class="btn r" onclick="refundAll()">↩️ সবাইকে রিফান্ড দিয়ে বাতিল</button>`}
 const pid=(t,m,u)=>t+'_'+m.id+'_'+u,cur=()=>matches.find(x=>String(x.id)===open_),FV=firebase.firestore.FieldValue;
 let draft={},busy=false;
 const keep=()=>{const r=$('#rid'),w=$('#rpw');if(r&&w)room={room:r.value,pass:w.value}};
 const dk=()=>'axt_host_'+open_,saveDraft=()=>{try{localStorage.setItem(dk(),JSON.stringify(draft))}catch(e){}};
 const set=(uid,v)=>{draft[uid]={...draft[uid],...v};saveDraft();keep();render()};
-function askNum(msg,value){return new Promise(res=>{const o=document.createElement('div');o.className='modal';o.innerHTML=`<div class="card"><p style="white-space:pre-line">${esc(msg)}</p><input id="mi" type="number" inputmode="numeric" min="0" value="${esc(value)}"><div class="row"><button class="btn o" id="mn">না</button><button class="btn g" id="my">ঠিক আছে</button></div></div>`;document.body.appendChild(o);const end=v=>{o.remove();res(v)};o.querySelector('#mn').onclick=()=>end(null);o.querySelector('#my').onclick=()=>end(Math.max(0,Math.floor(+o.querySelector('#mi').value)||0))})}
 const player=uid=>cur().players.find(x=>x.uid===uid);
-async function setKill(uid){const k=await askNum(player(uid).names.join(', ')+'\nমোট কয়টা কিল?',draft[uid]?.k||0);if(k===null)return;set(uid,{k,lost:false})}
-function lose(uid){set(uid,{lost:!draft[uid]?.lost})}
-async function addMoney(uid){const m=cur(),p=player(uid),k=draft[uid]?.k||0;if(Date.now()<m.time)return toast('ম্যাচের সময় হওয়ার আগে টাকা দেওয়া যাবে না');
-const amt=await askNum(p.names.join(', ')+'\nকিল '+k+' × '+m.kill+' = '+(k*m.kill)+' TK\nপ্রাইজ '+m.prize+' TK\n\nমোট কত টাকা দেবেন? (একবারই দেওয়া যাবে)',k*m.kill||'');if(!amt)return;
+const total=(m,d)=>(d.k||0)*m.kill+(d.w||0);
+const sumText=(m,d)=>d.lost?'মোট: 0 TK':`মোট: ${d.k||0} × ${m.kill} + ${d.w||0} = ${total(m,d)} TK`;
+const numOf=id=>Math.max(0,Math.floor(+$('#'+id).value)||0);
+function typed(uid){draft[uid]={...draft[uid],k:numOf('k_'+uid),w:numOf('w_'+uid),lost:false};saveDraft();$('#t_'+uid).textContent=sumText(cur(),draft[uid])}
+function lose(uid){set(uid,{lost:!draft[uid]?.lost,w:0})}
+async function addMoney(uid){const m=cur(),p=player(uid),amt=total(m,draft[uid]||{});if(Date.now()<m.time)return toast('ম্যাচের সময় হওয়ার আগে টাকা দেওয়া যাবে না');
+if(!amt)return toast('কিল বা উইন টাকা লিখুন, হারলে ❌ হার চাপুন');
 const max=m.prize+m.kill*m.slots-(cur().hostPaid||0);if(amt>max)return toast('এই ম্যাচে আর সর্বোচ্চ '+max+' TK দেওয়া যাবে');
-if(!confirm(p.names.join(', ')+' কে '+amt+' TK দেবেন? ফেরত নেওয়া যাবে না।'))return;
+if(!confirm(p.names.join(', ')+' কে '+amt+' TK দেবেন? একবারই দেওয়া যায়, ফেরত নেওয়া যাবে না।'))return;
 job(async()=>{await pay(m,uid,'prize',amt);m.hostPaid=(cur().hostPaid||m.hostPaid||0);draft[uid]={...draft[uid],amt,lost:false};saveDraft();toast('✅ '+amt+' TK যোগ হয়েছে')})}
+/* ---------- নতুন ম্যাচ ---------- */
+const DEF=[['br','BR MATCH'],['cs','CLASH SQUAD'],['lw','LONE WOLF'],['cs2','CS 2 VS 2'],['sv','SURVIVAL'],['free','FREE MATCH']].map(([id,name])=>({id,name}));
+const myCats=()=>(cats.length?cats:DEF).filter(c=>scope==='all'||scope==='cat_'+c.id);
+const opt=l=>l.map(x=>`<option>${x}</option>`).join('');
+const num=(id,label,v)=>`<label>${label}</label><input id="${id}" type="number" inputmode="numeric" min="0" value="${v}">`;
+function addForm(){return`<div class="top"><button class="back" onclick="back()">‹</button><h2>নতুন ম্যাচ</h2></div><div class="card"><label>ম্যাচের নাম</label><input id="mt" maxlength="60" placeholder="যেমন: Solo Match #1"><label>ক্যাটাগরি</label><select id="mc">${myCats().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><label>ধরন</label><select id="mty">${opt(['Solo','Duo','Squad'])}</select><label>ম্যাপ</label><select id="mmp">${opt(['Bermuda','Purgatory','Kalahari','Alpine','NexTerra'])}</select><label>তারিখ ও সময়</label><input id="mtm" type="datetime-local">${num('mfee','এন্ট্রি ফি (প্রতি জন)','')}${num('mpr','উইন প্রাইজ','')}${num('mkl','প্রতি কিল','')}${num('msl','মোট স্লট',48)}<p class="mu">প্রাইজ + (প্রতি কিল × স্লট) সর্বোচ্চ ${hostMax} TK</p><button class="btn g" onclick="addMatch()">✅ ম্যাচ এড করুন</button></div>`}
+function newM(){adding=true;render();scrollTo(0,0)}
+async function addMatch(){if(busy)return;const n=id=>Math.floor(+val(id)),cat=val('mc'),o={title:val('mt'),cat,type:val('mty'),map:val('mmp'),time:new Date(val('mtm')).getTime(),prize:n('mpr'),kill:n('mkl'),fee:cat==='free'?0:n('mfee'),slots:n('msl'),img:'',status:'open',players:[],result:[],taken:0,hostBy:A.currentUser.uid};
+if(!o.title)return toast('ম্যাচের নাম দিন');if(!(o.time>Date.now()))return toast('সামনের কোনো সময় দিন');if([o.prize,o.kill,o.fee].some(x=>!(x>=0)))return toast('টাকার ঘরগুলো ঠিক করুন');if(!(o.slots>=1&&o.slots<=100))return toast('স্লট ১ থেকে ১০০ এর মধ্যে দিন');if(o.prize+o.kill*o.slots>hostMax)return toast('প্রাইজ বেশি হয়ে গেছে, সর্বোচ্চ '+hostMax+' TK (কিলসহ)');
+busy=true;toast('অপেক্ষা করুন...');try{await limit(F.doc('matches/'+Date.now()).set(o));adding=false;toast('✅ ম্যাচ এড হয়েছে')}catch(e){toast(why(e))}busy=false;render()}
 function finish(){const m=cur(),ps=m.players||[];if(Date.now()<m.time)return toast('ম্যাচের সময় এখনো হয়নি');
 const left=ps.filter(p=>!done(m,pid('hp',m,p.uid))&&!done(m,pid('hr',m,p.uid))&&!draft[p.uid]?.lost);if(left.length)return toast('বাকি আছে: '+left.map(p=>p.names[0]).join(', ')+'। টাকা দিন বা হার চাপুন');
 if(!confirm('ম্যাচ শেষ করবেন?'))return;
-job(async()=>{const rows=ps.map(p=>{const d=draft[p.uid]||{},amount=done(m,pid('hp',m,p.uid))?d.amt||0:0;return{uid:p.uid,name:p.names.join(', '),kills:d.k||0,win:amount>0,amount}}).sort((a,b)=>b.amount-a.amount);await limit(F.doc('matches/'+m.id).update({status:'done',result:rows}));open_=null;toast('ম্যাচ শেষ')})}
+job(async()=>{const rows=ps.map(p=>{const d=draft[p.uid]||{},amount=done(m,pid('hp',m,p.uid))?d.amt||0:0;return{uid:p.uid,name:p.names.join(', '),kills:d.k||0,win:amount>0&&d.w>0,amount}}).sort((a,b)=>b.amount-a.amount);await limit(F.doc('matches/'+m.id).update({status:'done',result:rows}));open_=null;toast('ম্যাচ শেষ')})}
 async function pay(m,uid,type,amount,fd,fw){const id=pid(type==='prize'?'hp':'hr',m,uid),b=F.batch(),u={lastHost:id};
 if(type==='prize')u.win=FV.increment(amount);else{if(fd)u.dep=FV.increment(fd);if(fw)u.win=FV.increment(fw)}
 b.set(F.doc('tx/'+id),{uid,type,amount,status:'approved',at:Date.now(),by:A.currentUser.uid,match:String(m.id)});b.update(F.doc('users/'+uid),u);
@@ -203,13 +234,13 @@ async function job(fn){if(busy)return;busy=true;keep();try{await fn()}catch(e){t
 const refundOne=async(m,p)=>{const amt=p.fd+p.fw;if(amt&&!done(m,pid('hr',m,p.uid))&&!done(m,pid('hp',m,p.uid)))await pay(m,p.uid,'refund',amt,p.fd,p.fw)};
 function refund(uid){const m=cur(),p=m.players.find(x=>x.uid===uid);if(!confirm(p.names.join(', ')+': '+(p.fd+p.fw)+' TK রিফান্ড দেবেন?'))return;job(async()=>{await refundOne(m,p);toast('রিফান্ড দেওয়া হয়েছে')})}
 function refundAll(){const m=cur();if((m.paid||[]).some(x=>x.startsWith('hp_')))return toast('উইনিং দেওয়া শুরু হয়েছে, বাতিল করা যাবে না');if(!confirm('সবাইকে ফি ফেরত দিয়ে ম্যাচ বাতিল করবেন?'))return;job(async()=>{toast('রিফান্ড হচ্ছে...');for(const p of m.players||[])await refundOne(m,p);await limit(F.doc('matches/'+m.id).update({status:'cancelled'}));open_=null;toast('রিফান্ড হয়েছে, ম্যাচ বাতিল')})}
-const safeRender=()=>{if(!$('#app input, #app select'))render()};
+const safeRender=()=>{if(!adding&&!$('#app input, #app select'))render()};
 async function login(){try{toast('অপেক্ষা করুন...');await limit(A.signInWithEmailAndPassword(val('em').toLowerCase(),document.getElementById('pw').value))}catch(e){toast('Gmail বা পাসওয়ার্ড ভুল')}}
-function logout(){subs.forEach(x=>x());subs=[];scope=null;open_=null;A.signOut()}
+function logout(){subs.forEach(x=>x());subs=[];scope=null;open_=null;adding=false;A.signOut()}
 async function unlock(){const s=val('sc'),key=val('key');if(!key)return toast('পাসওয়ার্ড দিন');try{toast('যাচাই হচ্ছে...');await limit(F.doc('hostsessions/'+A.currentUser.uid).set({scope:s,key}));scope=s;render()}catch(e){toast(e.code==='permission-denied'?'ভুল পাসওয়ার্ড':'সমস্যা, আবার চেষ্টা করুন')}}
-function leave(){scope=null;render()}
-function back(){open_=null;render()}
+function leave(){scope=null;adding=false;render()}
+function back(){open_=null;adding=false;render()}
 async function openM(id){open_=id;room={room:'',pass:''};try{draft=JSON.parse(localStorage.getItem('axt_host_'+id))||{}}catch(e){draft={}}try{const r=await limit(F.doc('rooms/'+id).get());if(r.exists)room=r.data()}catch(e){toast('অনুমতি নেই, পাসওয়ার্ড বদলে থাকতে পারে');open_=null;scope=null}render();scrollTo(0,0)}
 async function saveRoom(){const v={room:val('rid'),pass:val('rpw')};try{await limit(F.doc('rooms/'+open_).set(v));room=v;toast('Room দেওয়া হয়েছে')}catch(e){toast('হয়নি, পাসওয়ার্ড বদলে থাকতে পারে')}}
-A.onAuthStateChanged(u=>{subs.forEach(x=>x());subs=[];scope=null;open_=null;if(u){subs=[F.doc('settings/public').onSnapshot(s=>{cats=(s.data()||{}).cats||[];if(!scope)safeRender()},()=>{}),F.collection('matches').onSnapshot(q=>{matches=[];q.forEach(d=>matches.push({...d.data(),id:d.id}));if(!scope){const s=$('#sc');if(!s||!s.matches(':focus'))if(!$('#key')||!$('#key').value)render()}else safeRender()},()=>toast('ম্যাচ লোড হয়নি'))]}render()});
+A.onAuthStateChanged(u=>{subs.forEach(x=>x());subs=[];scope=null;open_=null;if(u){subs=[F.doc('settings/public').onSnapshot(s=>{cats=(s.data()||{}).cats||[];hostMax=(s.data()||{}).hostMax??2000;if(!scope)safeRender()},()=>{}),F.collection('matches').onSnapshot(q=>{matches=[];q.forEach(d=>matches.push({...d.data(),id:d.id}));if(!scope){const s=$('#sc');if(!s||!s.matches(':focus'))if(!$('#key')||!$('#key').value)render()}else safeRender()},()=>toast('ম্যাচ লোড হয়নি'))]}render()});
 </script></body></html>

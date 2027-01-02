@@ -265,6 +265,8 @@ html.light #app .li{background:linear-gradient(#fff,#fff) padding-box,linear-gra
 .cwm.me{align-self:flex-end;border-radius:18px 18px 4px 18px;background:linear-gradient(145deg,#ffe9a6,#f5b829 55%,#d99312);color:#1d1400;border-color:#fff6}
 .cwm p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}.cwm img{display:block;width:100%;min-width:140px;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:4px}
 .cwm small{display:block;text-align:right;font-size:10px;opacity:.6;margin-top:2px}
+.cwm em{display:block;text-align:right;font-style:normal;font-size:10px;font-weight:700;opacity:.65}.cwm em.seen{opacity:1;color:#0b4fd6}
+.cwzoom button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#c81e3c;color:#fff;font-size:22px;font-weight:900;box-shadow:0 4px 16px #000}
 .cwday,.cwnote{align-self:center;flex:none;background:#11121ee6;border:1px solid #f5b82944;border-radius:20px;padding:4px 12px;font-size:11px;color:#d9d6c8}
 .cwbar{padding:8px 10px 12px;background:#11121ee6;border-top:1px solid #f5b82944}
 .cwrow{display:flex;gap:8px;align-items:center}
@@ -598,26 +600,29 @@ Object.assign(EN,{'বন্ধু আনুন, বোনাস নিন':'Inv
 let ch=null,chU='',chOff=null,msOff=null,msU='';
 V.chat=d=>cwShell(d.settings.name+' Support','অ্যাডমিনের সাথে লাইভ চ্যাট','play','chSend()');
 function chSend(){const u=ST.user.users[sid()];if(!u)return;cwSend(uF,sid(),'u',{name:String(u.name||'').slice(0,40),code:String(u.code||'')})}
-const chSeen=()=>{if(page==='chat'&&ch&&ch.nU>0){ch.nU=0;uF.doc('chats/'+sid()).update({nU:0}).catch(()=>{})}};
+const chSeen=()=>{if(page!=='chat'||!ch)return;cwSetSeen(ch.aSeen);if(document.hidden)return;const at=cwLast('a');if(at>(ch.uSeen||0)||ch.nU>0){const u={nU:0,uSeen:Math.max(at,ch.uSeen||0)};Object.assign(ch,u);uF.doc('chats/'+sid()).update(u).catch(()=>{})}};
 setInterval(()=>{const uid=MODE==='user'&&sid()||'';
 if(uid!==chU){chU=uid;ch=null;if(chOff){chOff();chOff=null}if(uid)chOff=uF.doc('chats/'+uid).onSnapshot(x=>{const n=ch?ch.nU||0:0;ch=x.exists?x.data():null;if(ch&&ch.nU>n&&page!=='chat'){toast('💬 নতুন মেসেজ এসেছে')}if(page==='play'||page==='profile')render();chSeen()},()=>{})}
 const want=uid&&page==='chat'?uid:'';
-if(want!==msU){msU=want;if(msOff){msOff();msOff=null}cwReset();if(want){msOff=cwWatch(uF,want,chSeen);cwPaint()}}},300);
+if(want!==msU){msU=want;if(msOff){msOff();msOff=null}cwReset();if(want){msOff=cwWatch(uF,want,chSeen);cwPaint()}}else if(want)chSeen()},300);
 const play4=V.play;V.play=d=>play4(d)+`<button class="cwfab" onclick="go('chat')" aria-label="Live Chat">💬${ch&&ch.nU?`<i>${ch.nU}</i>`:''}</button>`;
 const profile3=V.profile;V.profile=d=>profile3(d).replace(`<button class="mi" onclick="go('refer')">`,m=>row('user','#e11d48','Live Chat'+(ch&&ch.nU?` (${ch.nU})`:''),'অ্যাডমিনের সাথে কথা বলুন',"go('chat')")+m);
-Object.assign(EN,{'অ্যাডমিনের সাথে কথা বলুন':'Talk to the admin','অ্যাডমিনের সাথে লাইভ চ্যাট':'Live chat with admin','মেসেজ লিখুন...':'Write a message...','👋 প্রথম মেসেজটা পাঠান':'👋 Send your first message','ছবি পাঠাতে ➤ চাপুন':'Tap ➤ to send the photo'});
+Object.assign(EN,{'অ্যাডমিনের সাথে কথা বলুন':'Talk to the admin','অ্যাডমিনের সাথে লাইভ চ্যাট':'Live chat with admin','মেসেজ লিখুন...':'Write a message...','👋 প্রথম মেসেজটা পাঠান':'👋 Send your first message','✓✓ দেখেছে':'✓✓ Seen','✓ পাঠানো হয়েছে':'✓ Sent','ছবি পাঠাতে ➤ চাপুন':'Tap ➤ to send the photo'});
 return{chSend,noteTab,copyRef,shareRef,claimRef,setLang,rbLater,rbClaim,hFilter,exitApp,wpick,wlang,redeem,resTab,resCat,resFind,eye,terms,setTheme,pickPhoto,go,render,join,deposit,withdraw,edit,copy,login,register,logout,setPay,setTab,forgot}})();
 
-const CW={draft:'',img:'',msgs:null,err:'',busy:false};
-function cwReset(){CW.draft='';CW.img='';CW.msgs=null;CW.err='';CW.busy=false}
+const CW={draft:'',img:'',msgs:null,err:'',busy:false,seen:0};
+function cwReset(){CW.draft='';CW.img='';CW.msgs=null;CW.err='';CW.busy=false;CW.seen=0}
+function cwSetSeen(v){v=v||0;if(v!==CW.seen){CW.seen=v;cwPaint()}}
+const cwLast=from=>(CW.msgs||[]).reduce((a,m)=>m.from===from?Math.max(a,m.at):a,0);
 function cwShell(title,sub,back,send,extra=''){const s=load().settings,bg=safeImg(s.chatImg)||safeImg((s.banners||[])[0])||safeImg(s.logo),av=safeImg(s.logo);
 setTimeout(cwPaint,0);
 return`<div class="cw">${bg?`<img class="cwbg" src="${bg}" alt="">`:''}<div class="cwshade"></div><div class="cwhead"><button onclick="go('${back}')">‹</button><span class="cwav">${av?`<img src="${av}" alt="">`:'💬'}</span><div data-notr><b>${esc(title)}</b><small>${esc(sub)}</small></div>${extra}</div><div id="cwlist" data-notr></div><div class="cwbar"><div id="cwprev"></div><div class="cwrow"><label class="cwpic">📷<input type="file" accept="image/*" hidden onchange="cwPick(this)"></label><input id="cwt" maxlength="1000" autocomplete="off" placeholder="মেসেজ লিখুন..." value="${esc(CW.draft)}" oninput="CW.draft=this.value" onkeydown="if(event.key==='Enter')${send}"><button class="cwsend" onclick="${send}">➤</button></div></div></div>`}
 function cwPaint(){const box=document.getElementById('cwlist');if(!box)return;const mine=box.dataset.me||(MODE==='user'?'u':'a');let day='';
-box.innerHTML=CW.err?`<div class="cwnote">${esc(CW.err)}</div>`:CW.msgs===null?'<div class="cwnote">লোড হচ্ছে...</div>':!CW.msgs.length?'<div class="cwnote">👋 প্রথম মেসেজটা পাঠান</div>':CW.msgs.map(m=>{const t=new Date(m.at),d=t.toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'Asia/Dhaka'}),sep=d!==day?`<div class="cwday">${d}</div>`:'';day=d;const img=safeImg(m.img);return sep+`<div class="cwm${m.from===mine?' me':''}">${img?`<img src="${img}" alt="ছবি" onload="this.closest('#cwlist').scrollTop=1e9" onclick="cwZoom(this.src)">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'})}</small></div>`}).join('');
+box.innerHTML=CW.err?`<div class="cwnote">${esc(CW.err)}</div>`:CW.msgs===null?'<div class="cwnote">লোড হচ্ছে...</div>':!CW.msgs.length?'<div class="cwnote">👋 প্রথম মেসেজটা পাঠান</div>':CW.msgs.map(m=>{const t=new Date(m.at),d=t.toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'Asia/Dhaka'}),sep=d!==day?`<div class="cwday">${d}</div>`:'';day=d;const img=safeImg(m.img);return sep+`<div class="cwm${m.from===mine?' me':''}">${img?`<img src="${img}" alt="ছবি" onload="this.closest('#cwlist').scrollTop=1e9" onclick="cwZoom(this.src)">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'})}</small>${m.from===mine?(CW.seen>=m.at?'<em class="seen">✓✓ দেখেছে</em>':'<em>✓ পাঠানো হয়েছে</em>'):''}</div>`}).join('');
 box.scrollTop=1e9;cwPrev()}
 function cwPrev(){const e=document.getElementById('cwprev');if(e)e.innerHTML=CW.img?`<div class="cwsel"><img src="${CW.img}" alt=""><span>ছবি পাঠাতে ➤ চাপুন</span><button onclick="CW.img='';cwPrev()">✕</button></div>`:''}
-function cwZoom(src){const o=document.createElement('div');o.className='cwzoom';const i=new Image();i.src=src;o.appendChild(i);o.onclick=()=>o.remove();document.body.appendChild(o)}
+function cwZoom(src){if(document.querySelector('.cwzoom'))return;const o=document.createElement('div');o.className='cwzoom';const i=new Image();i.src=src;const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','বন্ধ');o.appendChild(i);o.appendChild(x);o.onclick=()=>{o.remove();if(history.state&&history.state.cwz)history.back()};document.body.appendChild(o);history.pushState({cwz:1},'')}
+addEventListener('popstate',()=>{const z=document.querySelector('.cwzoom');if(z)z.remove()});
 function cwPick(input){const f=input.files[0];input.value='';if(!f)return;const im=new Image(),url=URL.createObjectURL(f);im.onload=()=>{let w=900,q=.72,out='';for(let i=0;i<8;i++){const k=Math.min(1,w/im.width,w/im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<300000)break;w=Math.round(w*.8);q-=.05}URL.revokeObjectURL(url);if(out.length>=300000)return toast('ছবিটা অনেক বড়');CW.img=out;cwPrev()};im.onerror=()=>toast('ছবিটা খোলা যায়নি');im.src=url}
 async function cwSend(db,uid,from,head){const t=CW.draft.trim().slice(0,1000),img=CW.img;if((!t&&!img)||CW.busy)return;CW.busy=true;const at=Date.now(),ref=db.doc('chats/'+uid),b=db.batch();
 b.set(ref.collection('msgs').doc(),{from,t,img,at});b.set(ref,{...head,last:(t||'📷 ছবি').slice(0,60),at,[from==='u'?'nA':'nU']:FV.increment(1)},{merge:true});
